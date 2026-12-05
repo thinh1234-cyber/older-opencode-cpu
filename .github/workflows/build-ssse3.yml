@@ -32,12 +32,41 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build nasm \
             ruby perl python3 pkg-config libicu-dev libatomic1 libssl-dev qemu-user xz-utils
-      - name: Install Bun 1.4.4
+      - name: Install OpenCode's pinned package manager
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - name: Prepare pinned OpenCode source and dependencies
+        run: |
+          work="$RUNNER_TEMP/ssse3"
+          mkdir "$work"
+          git clone --depth 1 --branch v2.1.2 https://github.com/anomalyco/opencode.git "$work/opencode"
+          test "$(git -C "$work/opencode" rev-parse HEAD)" = a517687fde98a7329ada3ae644a01a9fc6c4e99e
+          git -C "$work/opencode" apply "$GITHUB_WORKSPACE/patches/opencode.patch"
+          cd "$work/opencode"
+          test "$(bun --version)" = 1.4.2
+          bun install --frozen-lockfile --ignore-scripts
+      - name: Install Bun 1.4.4 for the native build and bytecode generation
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
-      - name: Build and verify
+      - name: Restore tested Bun runtime
+        id: runtime-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/ssse3/runtime
+          key: bun-ssse3-noble-${{ hashFiles('scripts/build-ssse3.sh', 'patches/bun*.patch', 'tests/runtime-smoke.mjs', 'tests/isa-probe.c') }}
+      - name: Build Bun and run its SSSE3 smoke test
+        if: steps.runtime-cache.outputs.cache-hit != 'true'
         run: bash scripts/build-ssse3.sh "$RUNNER_TEMP/ssse3"
+      - name: Cache tested Bun runtime
+        if: steps.runtime-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/ssse3/runtime
+          key: ${{ steps.runtime-cache.outputs.cache-primary-key }}
+      - name: Build and verify OpenCode
+        run: bash scripts/package-ssse3.sh "$RUNNER_TEMP/ssse3"
       - name: Upload test build
         uses: actions/upload-artifact@v4
         with:

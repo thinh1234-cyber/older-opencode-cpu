@@ -21,6 +21,9 @@ Pushes to `main` and manual runs of **Build OpenCode for SSSE3** use
 Ubuntu 24.04 to build the glibc binaries. The job runs Bun's smoke test
 and `opencode --version` under QEMU with SSE4, POPCNT and AVX disabled.
 It checks the binaries' GLIBC symbol requirements against glibc 2.39.
+The workflow installs OpenCode's locked dependencies with its pinned Bun
+1.4.2, then uses Bun 1.4.4 for runtime compilation and OpenCode bytecode.
+It caches the tested SSSE3 runtime before packaging OpenCode.
 
 After a successful run, download the `opencode-linux-x64-ssse3` artifact.
 It contains a tarball with `bun`, `opencode`, SHA-256 checksums, ELF

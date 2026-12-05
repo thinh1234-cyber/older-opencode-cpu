@@ -3,8 +3,7 @@ set -euo pipefail
 ulimit -c 0
 
 recipe=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-work=${1:?Usage: build-ssse3.sh /path/to/new-build-directory}
-mkdir -- "$work"
+work=${1:?Usage: build-ssse3.sh /path/to/build-directory}
 work=$(cd -- "$work" && pwd)
 jobs=${BUILD_JOBS:-2}
 export CMAKE_BUILD_PARALLEL_LEVEL="$jobs"
@@ -14,11 +13,8 @@ export RUSTUP_TOOLCHAIN=nightly-2026-09-15
 
 test "$(bun --version)" = 1.4.4
 git clone --depth 1 --branch bun-v1.4.4 https://github.com/oven-sh/bun.git "$work/bun"
-git clone --depth 1 --branch v2.1.2 https://github.com/anomalyco/opencode.git "$work/opencode"
 test "$(git -C "$work/bun" rev-parse HEAD)" = 38afee6c84fcf48c0edb2466aa4b27d287a59c30
-test "$(git -C "$work/opencode" rev-parse HEAD)" = a517687fde98a7329ada3ae644a01a9fc6c4e99e
 git -C "$work/bun" apply "$recipe/patches/bun.patch" "$recipe/patches/bun-highway-targets.patch"
-git -C "$work/opencode" apply "$recipe/patches/opencode.patch"
 
 rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rust-src
 llvm=LLVM-23.1.1-Linux-X64
@@ -69,37 +65,6 @@ runtime="$work/bun/build/ssse3-gnu/bun"
   timeout 10m qemu-x86_64 -cpu "$cpu" "$runtime" "$recipe/tests/runtime-smoke.mjs"
 )
 
-(
-  cd "$work/opencode"
-  bun install --frozen-lockfile --ignore-scripts
-  OPENCODE_VERSION=2.1.2 BUN_COMPILE_EXECUTABLE_PATH="$runtime" \
-    bun packages/cli/script/build.ts --target=opencode-linux-x64 \
-      --skip-install --skip-web-ui --outdir="$work/opencode-dist"
-)
-cli="$work/opencode-dist/cli-linux-x64/bin/opencode"
-(
-  unset LD_LIBRARY_PATH
-  export HOME="$work/test-home"
-  export XDG_CONFIG_HOME="$HOME/config" XDG_DATA_HOME="$HOME/data"
-  export XDG_STATE_HOME="$HOME/state" XDG_CACHE_HOME="$HOME/cache"
-  export OPENCODE_DISABLE_AUTOUPDATE=1
-  timeout 2m qemu-x86_64 -cpu core2duo,-sse4.1,-sse4.2,-popcnt,-avx "$cli" --version
-)
-
-dist="$work/artifact"
-mkdir "$dist"
-install -m755 "$runtime" "$cli" "$dist/"
-cp "$recipe/LICENSE" "$recipe/NOTICE.md" "$recipe/tests/runtime-smoke.mjs" "$dist/"
-cp "$work/bun/LICENSE.md" "$dist/Bun-LICENSE.md"
-cp "$recipe/licenses/opencode-MIT.txt" "$dist/"
-(
-  cd "$dist"
-  for binary in bun opencode; do
-    readelf --dynamic --version-info "$binary" > "$binary.elf.txt"
-    max_glibc=$(awk '/Name: GLIBC_[0-9]/ {print $3}' "$binary.elf.txt" | sort -V | tail -n1)
-    echo "$binary requires up to ${max_glibc:?Missing glibc version requirements}"
-    test "$(printf '%s\n' GLIBC_2.39 "$max_glibc" | sort -V | tail -n1)" = GLIBC_2.39
-  done
-  sha256sum bun opencode > SHA256SUMS
-  tar -czf "$work/opencode-linux-x64-ssse3.tar.gz" .
-)
+mkdir "$work/runtime"
+install -m755 "$runtime" "$work/runtime/bun"
+cp "$work/bun/LICENSE.md" "$work/runtime/Bun-LICENSE.md"
