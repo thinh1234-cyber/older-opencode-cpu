@@ -34,7 +34,8 @@ CHECKSUMS
 export BUN_TOOLCHAIN_LLVM="$work/llvm"
 mkdir "$BUN_TOOLCHAIN_LLVM"
 tar -xJf "$work/llvm.tar.xz" -C "$BUN_TOOLCHAIN_LLVM" --strip-components=1 \
-  --wildcards "$llvm/bin/clang*" "$llvm/bin/*lld*" "$llvm/bin/llvm-*" "$llvm/lib/clang/23"
+  "$llvm"/bin/{clang,clang-23,clang++,lld,ld.lld,llvm-ar,llvm-ranlib,llvm-objcopy,llvm-strip,llvm-nm,llvm-readobj,llvm-readelf,llvm-objdump,llvm-symbolizer,llvm-profdata} \
+  "$llvm/lib/clang/23"
 rm "$work/llvm.tar.xz"
 dpkg-deb -x "$work/icu.deb" "$work/icu"
 export LD_LIBRARY_PATH="$work/icu/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"

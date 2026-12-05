@@ -16,6 +16,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Free disk space on the hosted runner
+        run: |
+          df -h "$RUNNER_TEMP"
+          sudo rm -rf -- /usr/local/lib/android /usr/local/share/powershell \
+            /usr/share/dotnet /usr/local/.ghcup /opt/hostedtoolcache/CodeQL \
+            /opt/ghc /usr/local/share/chromium
+          df -h "$RUNNER_TEMP"
       - name: Install build dependencies
         run: |
           sudo apt-get update
