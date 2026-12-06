@@ -1,5 +1,7 @@
 # OpenCode on the Pentium E6700
 
+**English** · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md)
+
 A source-build recipe for running the OpenCode 2.1.2 CLI and TUI on Linux
 x86-64 with a pre-Penryn Intel CPU. The tested Pentium E6700 has SSSE3 and
 lacks SSE4.1, SSE4.2, POPCNT and AVX. It runs Linux Mint 22.3 Xfce with
@@ -9,6 +11,19 @@ The official baseline binary exited with `SIGILL` on this machine. GDB
 identified `popcnt %r12,%r13` as the faulting instruction. The replacement
 build uses a Core 2-targeted Bun and JavaScriptCore runtime embedded inside
 OpenCode.
+
+## What changed
+
+OpenCode is a terminal application packaged with Bun, which runs its
+JavaScript. Some of the instructions in that package are too new for the
+Pentium. This project rebuilds Bun and its JavaScript engine for the older
+CPU, embeds the replacement in OpenCode, and automates the build and
+checks so the Pentium can run the result without compiling it locally.
+
+Two separate crashes were observed. The stock binary hit `POPCNT` before
+startup. The rebuilt binary could start but later hit `ROUNDSD`, an SSE4.1
+instruction. The launcher keeps the baseline JavaScript compiler available
+for the terminal UI and disables two higher optimization tiers, DFG and FTL.
 
 ## Results
 
@@ -28,6 +43,20 @@ open on the physical Pentium for a 100-second PTY check. This is a
 runtime workaround and leaves the embedded runtime unchanged.
 Provider sessions, tool execution, desktop packaging and other CPU models
 are outside the verified scope. [Tested Actions run](https://github.com/thinh1234-cyber/older-opencode-cpu/actions/runs/47548320250)
+
+## Does it apply to other machines?
+
+The **method is reusable**. Inspect the crashing instruction, rebuild the
+embedded runtime and its native dependencies for the target CPU, check the
+operating system libraries, then test representative tasks on real hardware.
+
+The **binary is validated for one setup**. Other Linux x86-64 PCs with SSSE3
+and compatible system libraries are candidates for testing. SSSE3 alone
+does not establish compatibility. Native dependencies, generated machine
+code and operating system library versions all affect whether it runs.
+CPUs without SSSE3, 32-bit systems, Windows, macOS and the OpenCode desktop
+app fall outside this build's target. Provider calls and tool execution
+still need end-to-end tests even on the E6700.
 
 ## Try the build
 
