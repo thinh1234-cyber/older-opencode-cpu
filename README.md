@@ -19,9 +19,11 @@ OpenCode.
 | Physical Pentium E6700 | Archive and executable checksums matched. Bun passed Unicode, crypto, compression, JIT, WASM, SQLite, HTTP and subprocess checks |
 | OpenCode on the physical Pentium | `--version` returned `opencode v2.1.2`, `--help` succeeded, and the TUI rendered its prompt in an isolated PTY |
 
-The physical test stopped at the TUI prompt. Provider calls, tool execution
-from OpenCode, desktop packaging and other CPU models are outside the
-verified scope. [Tested Actions run](https://github.com/thinh1234-cyber/older-opencode-cpu/actions/runs/47548320250)
+**Known issue:** The tested build can still hit `SIGILL` after the TUI
+opens on the Pentium. The startup and smoke checks in the table passed.
+The instruction responsible for the later crash is under investigation.
+Provider sessions, tool execution, desktop packaging and other CPU models
+are outside the verified scope. [Tested Actions run](https://github.com/thinh1234-cyber/older-opencode-cpu/actions/runs/47548320250)
 
 ## Try the build
 
