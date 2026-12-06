@@ -6,12 +6,15 @@
 /cache/
 /sysroot/
 /toolchain/
+/.build-bun/
 node_modules/
 *.db
 *.db-*
 *.sqlite*
 *.log
 *.core
+core
+core.[0-9]*
 *.zip
 *.tar*
 *.apk

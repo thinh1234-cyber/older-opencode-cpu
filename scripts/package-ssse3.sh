@@ -24,6 +24,7 @@ cli="$work/opencode-dist/cli-linux-x64/bin/opencode"
   export XDG_CONFIG_HOME="$HOME/config" XDG_DATA_HOME="$HOME/data"
   export XDG_STATE_HOME="$HOME/state" XDG_CACHE_HOME="$HOME/cache"
   export OPENCODE_DISABLE_AUTOUPDATE=1
+  export BUN_JSC_useDFGJIT=false BUN_JSC_useFTLJIT=false
   timeout 2m qemu-x86_64 -cpu core2duo,-sse4.1,-sse4.2,-popcnt,-avx "$cli" --version
 )
 
@@ -31,7 +32,7 @@ dist="$work/artifact"
 mkdir "$dist"
 install -m755 "$runtime" "$cli" "$dist/"
 cp "$recipe/LICENSE" "$recipe/NOTICE.md" "$recipe/tests/runtime-smoke.mjs" "$dist/"
-cp "$recipe/scripts/verify-artifact.sh" "$dist/"
+cp "$recipe/scripts/verify-artifact.sh" "$recipe/scripts/install-launcher.sh" "$dist/"
 cp "$work/runtime/Bun-LICENSE.md" "$dist/"
 cp "$recipe/licenses/opencode-MIT.txt" "$dist/"
 (

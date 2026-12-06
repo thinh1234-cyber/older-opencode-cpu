@@ -70,18 +70,25 @@ machine the first match was an older executable in `~/.local/bin`.
 The extracted executable printed the expected version even while the
 existing launcher still crashed.
 
-Back up the launcher selected by your shell before replacing it. A launcher
-for the stable path above can use the following contents:
+Once the extracted build passes verification, install its launcher:
 
-```sh
-#!/bin/sh
-export OPENCODE_DISABLE_AUTOUPDATE=1
-export BUN_JSC_useDFGJIT=false BUN_JSC_useFTLJIT=false
-exec "$HOME/.local/share/opencode-ssse3/2.1.2/opencode" "$@"
+```bash
+bash install-launcher.sh "$PWD"
+hash -r
+type -a opencode
+opencode --version
 ```
 
-Make the launcher executable, run `hash -r` in Bash and verify
-`opencode --version`. Restore the backed-up launcher to roll back.
+For an older artifact, run [the install script from the source checkout](scripts/install-launcher.sh)
+and pass the extracted directory. It checks the hashes and the version,
+backs up the existing `~/.local/bin/opencode` before replacement, and
+sets the JIT options above. Make sure `~/.local/bin` appears before any
+other OpenCode directory in `PATH`. To roll back, restore the launcher
+from the backup path printed by the script.
+
+The launcher points to the directory passed at install time. Keep that
+directory at its current path, or rerun the installer after moving and
+verifying the files. See [cleanup guidance](docs/cleanup.md).
 
 ## Rebuild from source
 

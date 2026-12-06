@@ -17,6 +17,7 @@ bun_version=$(timeout 60 ./bun --version)
 printf 'Bun %s\n' "$bun_version"
 test "$bun_version" = 1.4.4
 timeout 300 ./bun ./runtime-smoke.mjs
+export BUN_JSC_useDFGJIT=false BUN_JSC_useFTLJIT=false
 opencode_version=$(timeout 60 ./opencode --version)
 printf '%s\n' "$opencode_version"
 test "$opencode_version" = 'opencode v2.1.2'
