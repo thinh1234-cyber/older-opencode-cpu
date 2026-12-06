@@ -31,6 +31,7 @@ dist="$work/artifact"
 mkdir "$dist"
 install -m755 "$runtime" "$cli" "$dist/"
 cp "$recipe/LICENSE" "$recipe/NOTICE.md" "$recipe/tests/runtime-smoke.mjs" "$dist/"
+cp "$recipe/scripts/verify-artifact.sh" "$dist/"
 cp "$work/runtime/Bun-LICENSE.md" "$dist/"
 cp "$recipe/licenses/opencode-MIT.txt" "$dist/"
 (
