@@ -1,6 +1,8 @@
-# OpenCode on the Pentium E6700
+<p align="center">
+  <strong>English</strong> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-**English** · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md)
+# OpenCode on the Pentium E6700
 
 A source-build recipe for running the OpenCode 2.1.2 CLI and TUI on Linux
 x86-64 with a pre-Penryn Intel CPU. The tested Pentium E6700 has SSSE3 and
@@ -24,6 +26,11 @@ Two separate crashes were observed. The stock binary hit `POPCNT` before
 startup. The rebuilt binary could start but later hit `ROUNDSD`, an SSE4.1
 instruction. The launcher keeps the baseline JavaScript compiler available
 for the terminal UI and disables two higher optimization tiers, DFG and FTL.
+
+The [architecture guide](docs/architecture.md) traces dependency setup,
+native compilation, runtime embedding and the checks on QEMU and real
+hardware. It also explains why the CPU target, JIT settings and glibc
+requirements are checked separately.
 
 ## Results
 

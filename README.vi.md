@@ -1,6 +1,8 @@
-# OpenCode trên Pentium E6700
+<p align="center">
+  <a href="README.md">English</a> · <strong>Tiếng Việt</strong> · <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-[English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md)
+# OpenCode trên Pentium E6700
 
 Dự án này giúp chạy **OpenCode 2.1.2 trên một máy Pentium E6700** dùng Linux Mint 22.3 Xfce và glibc 2.39. Máy có tập lệnh SSSE3 nhưng thiếu SSE4.1, SSE4.2, POPCNT và AVX.
 
@@ -9,6 +11,16 @@ Dự án này giúp chạy **OpenCode 2.1.2 trên một máy Pentium E6700** dù
 OpenCode là ứng dụng chạy trong terminal, được đóng gói cùng Bun để thực thi JavaScript. Khi bản chính thức gọi lệnh `POPCNT`, CPU trên máy thử không thực hiện được lệnh đó và Linux dừng chương trình với lỗi `SIGILL` (lệnh không hợp lệ). Dự án biên dịch lại Bun cùng bộ máy JavaScriptCore với cấu hình Core 2, rồi nhúng runtime này vào OpenCode. GitHub Actions tự động build và đóng gói, nên máy cũ chỉ cần tải kết quả về để chạy thử.
 
 Bản build mới mở được giao diện nhưng vẫn từng crash ở lệnh `ROUNDSD` thuộc SSE4.1. Launcher hiện giữ tầng JIT cơ bản mà giao diện terminal cần và tắt hai tầng tối ưu DFG/FTL. Cấu hình này có thể làm một số tác vụ JavaScript chậm hơn.
+
+## Ba lớp tương thích
+
+| Lớp | Thay đổi kỹ thuật |
+| --- | --- |
+| Mã máy biên dịch sẵn | `BUN_CORE2_BUILD=1` chọn `-march=core2` thay cho `-march=nehalem` trên Linux x86-64. libspng dùng bộ lọc SSSE3. Với cấu hình glibc này, Highway bỏ các target SSE4 và mới hơn. |
+| Mã máy sinh khi chạy | Cờ compiler không kiểm soát mã do JIT sinh. GDB bắt được `ROUNDSD` sau khi TUI đã mở. Launcher tắt DFG/FTL và giữ JIT cơ bản để `bun:ffi` có thể gọi thư viện của OpenTUI. Bản vá hiện tại chưa sửa bộ sinh lệnh làm tròn JavaScriptCore. |
+| Thư viện Linux | Pipeline dùng `readelf` để kiểm tra cả hai binary không yêu cầu symbol glibc vượt ngưỡng 2.39. Bản đã thử yêu cầu tối đa 2.38. Khi chuyển distro, vẫn cần đối chiếu các thư viện ELF đi kèm. |
+
+CI dùng Bun 1.4.2 để cài các dependency theo lockfile của OpenCode. Bun 1.4.4 dùng cho biên dịch và bytecode, còn runtime Core 2 được nhúng qua `BUN_COMPILE_EXECUTABLE_PATH`. QEMU kiểm tra tập lệnh trước khi đóng gói. Máy thật kiểm tra tiếp checksum, khả năng khởi động và hành vi TUI. [Sơ đồ pipeline và phân tích kỹ thuật bằng tiếng Anh](docs/architecture.md)
 
 ## Kết quả kiểm chứng
 

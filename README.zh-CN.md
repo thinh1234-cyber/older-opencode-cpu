@@ -1,6 +1,8 @@
-# 在 Pentium E6700 上运行 OpenCode
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.vi.md">Tiếng Việt</a> · <strong>简体中文</strong>
+</p>
 
-[English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文**
+# 在 Pentium E6700 上运行 OpenCode
 
 本项目为一台运行 Linux Mint 22.3 Xfce、使用 glibc 2.39 的 **Pentium E6700** 构建 OpenCode 2.1.2 命令行和终端界面。该处理器支持 SSSE3，但缺少 SSE4.1、SSE4.2、POPCNT 和 AVX。
 
@@ -9,6 +11,16 @@
 OpenCode 是在终端里使用的应用，打包时会内置用于运行 JavaScript 的 Bun。官方 baseline 二进制在测试机上执行 `POPCNT` 时，处理器无法识别该指令，Linux 因此以 `SIGILL`（非法指令）终止了程序。本项目按 Core 2 的指令集重新构建 Bun 和 JavaScriptCore，再把这个运行时嵌入 OpenCode。GitHub Actions 自动完成构建和打包，旧机器可以直接下载产物进行验证。
 
 重新构建后，界面可以启动，但仍曾在执行 SSE4.1 的 `ROUNDSD` 指令时崩溃。现在的启动脚本保留终端界面所需的基础 JIT，并关闭 DFG 和 FTL 两个高级优化层。这可能降低部分 JavaScript 任务的性能。
+
+## 三层兼容性
+
+| 层面 | 技术调整 |
+| --- | --- |
+| 预编译机器码 | 在 Linux x86-64 上设置 `BUN_CORE2_BUILD=1` 后，编译目标从 `-march=nehalem` 改为 `-march=core2`。libspng 使用 SSSE3 滤波路径，glibc 构建还会排除 Highway 的 SSE4 和更新指令集目标。 |
+| 运行时生成的机器码 | 编译器参数无法约束 JIT 生成的指令。GDB 在界面启动后捕获到 `ROUNDSD`。启动脚本关闭 DFG 和 FTL，保留 `bun:ffi` 所需的基础 JIT。当前方案未修改 JavaScriptCore 的舍入指令生成器。 |
+| Linux 系统库 | 工作流使用 `readelf` 检查两个二进制所需的 glibc 符号版本是否超过 2.39。已测试产物最高要求 2.38。换用其他发行版时仍需核对 ELF 依赖。 |
+
+CI 使用 Bun 1.4.2 按锁文件安装 OpenCode 依赖，使用 Bun 1.4.4 编译并生成字节码，再通过 `BUN_COMPILE_EXECUTABLE_PATH` 嵌入为 Core 2 构建的运行时。打包前通过 QEMU 验证指令集，在真实机器上继续验证校验和、启动和界面行为。[构建流程图和技术说明（英文）](docs/architecture.md)
 
 ## 验证结果
 
