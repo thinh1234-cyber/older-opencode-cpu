@@ -23,8 +23,9 @@ OpenCode.
 opens on the Pentium. The startup and smoke checks in the table passed.
 GDB identified `roundsd`, an SSE4.1 instruction, at the fault address.
 The pinned JavaScriptCore x86-64 assembler can emit it on the non-AVX
-rounding path. Whether disabling JIT avoids the failure on this build
-is still being tested.
+rounding path. With DFG and FTL disabled, the same binary kept the TUI
+open on the physical Pentium for a 100-second PTY check. This is a
+runtime workaround and leaves the embedded runtime unchanged.
 Provider sessions, tool execution, desktop packaging and other CPU models
 are outside the verified scope. [Tested Actions run](https://github.com/thinh1234-cyber/older-opencode-cpu/actions/runs/47548320250)
 
@@ -52,8 +53,14 @@ run `sha256sum --check --strict SHA256SUMS` and invoke
 For a local interactive check, use the extracted executable directly:
 
 ```bash
-OPENCODE_DISABLE_AUTOUPDATE=1 ./opencode --standalone
+BUN_JSC_useDFGJIT=false BUN_JSC_useFTLJIT=false \
+  OPENCODE_DISABLE_AUTOUPDATE=1 ./opencode --standalone
 ```
+
+These Bun 1.4.4 settings leave the baseline JIT available. Turning off
+all JIT tiers with `BUN_JSC_useJIT=false` prevents OpenTUI from opening
+because it uses `bun:ffi`. Disabling the optimizing tiers can reduce
+JavaScript performance.
 
 ### If the old launcher still crashes
 
@@ -69,6 +76,7 @@ for the stable path above can use the following contents:
 ```sh
 #!/bin/sh
 export OPENCODE_DISABLE_AUTOUPDATE=1
+export BUN_JSC_useDFGJIT=false BUN_JSC_useFTLJIT=false
 exec "$HOME/.local/share/opencode-ssse3/2.1.2/opencode" "$@"
 ```
 
