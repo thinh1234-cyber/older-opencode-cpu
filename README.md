@@ -21,7 +21,10 @@ OpenCode.
 
 **Known issue:** The tested build can still hit `SIGILL` after the TUI
 opens on the Pentium. The startup and smoke checks in the table passed.
-The instruction responsible for the later crash is under investigation.
+GDB identified `roundsd`, an SSE4.1 instruction, at the fault address.
+The pinned JavaScriptCore x86-64 assembler can emit it on the non-AVX
+rounding path. Whether disabling JIT avoids the failure on this build
+is still being tested.
 Provider sessions, tool execution, desktop packaging and other CPU models
 are outside the verified scope. [Tested Actions run](https://github.com/thinh1234-cyber/older-opencode-cpu/actions/runs/47548320250)
 
