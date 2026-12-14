@@ -38,10 +38,10 @@ index 5b322de8..d6627227 100644
    },
    {
 -    flag: "-march=nehalem",
-+    flag: c => (c.linux && process.env.BUN_CORE2_BUILD === "1" ? "-march=penryn" : "-march=nehalem"),
++    flag: c => (c.linux && process.env.BUN_CORE2_BUILD === "1" ? "-march=core2" : "-march=nehalem"),
      when: c => c.x64,
 -    desc: "x64: Nehalem (2008) — no AVX, broadest compatibility",
-+    desc: "x64: Nehalem by default; opt-in Penryn for legacy Linux CPUs",
++    desc: "x64: Nehalem by default; opt-in Core 2 with SSSE3 for legacy Linux CPUs",
    },
  ];
  

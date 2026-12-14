@@ -1,4 +1,19 @@
-# OpenCode on Core 2 / Penryn
+# OpenCode on Pentium E6700 / SSSE3
+
+This branch changes the experimental Linux target to `-march=core2`
+for a Pentium E6700 with SSSE3 and without SSE4.1, SSE4.2, POPCNT or AVX.
+The hardware results below describe upstream's Penryn builds.
+The E6700 branch still needs a runtime build and physical hardware validation.
+
+On the Mint target (glibc 2.39), GDB stopped the official baseline OpenCode
+at `popcnt %r12,%r13` during `--version`. The target's GCC reports
+`__SSSE3__` with `-march=core2` and reports no SSE4, POPCNT or AVX macros.
+
+Start with the Debian/glibc recipe below. Use a Linux build host and verify
+the produced binary's GLIBC symbol requirements against Mint 22.3 before
+testing. Run the Bun smoke test before embedding Bun in OpenCode. If the
+runtime hits SIGILL, record the faulting instruction and inspect the
+responsible native dependency or JavaScriptCore JIT path.
 
 A hardware-tested workaround for Bun/OpenCode startup crashes on a CPU without SSE4.2 or POPCNT. **Unofficial, Linux CLI/TUI only.** This is a small patch/recipe repository, not a full Bun or OpenCode fork. No binaries or account data are included.
 
